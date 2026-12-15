@@ -1,0 +1,41 @@
+{
+  "name": "pi-client",
+  "version": "2.0.0",
+  "description": "pi coding agent desktop client (Electron 2.0)",
+  "main": "electron/main.js",
+  "scripts": {
+    "build:vendor": "node scripts/build-vendor.js",
+    "start": "electron .",
+    "start:setup": "electron . --setup",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win portable nsis"
+  },
+  "author": "pi-client",
+  "license": "MIT",
+  "dependencies": {
+    "dompurify": "^3.2.4",
+    "highlight.js": "^11.11.1",
+    "marked": "^15.0.7"
+  },
+  "devDependencies": {
+    "electron": "45.1.0",
+    "esbuild": "^0.25.1"
+  },
+  "build": {
+    "appId": "dev.pi.client",
+    "productName": "pi 客户端",
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ]
+  }
+}

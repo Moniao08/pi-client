@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>pi 客户端 2.0</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Custom Frameless Titlebar -->
+    <header class="titlebar">
+      <div class="titlebar-left">
+        <button id="btnToggleSidebar" class="icon-btn no-drag" title="切换侧栏 (Ctrl+B)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
+        <div class="brand-mark">π</div>
+        <div class="session-title-wrap">
+          <span id="sessionTitle" class="session-title no-drag" title="双击重命名会话">pi 客户端</span>
+          <span id="cwdPill" class="cwd-pill no-drag hidden" title="在资源管理器中打开目录"></span>
+        </div>
+      </div>
+
+      <div class="titlebar-right no-drag">
+        <button id="btnAuthWarn" class="pill-btn auth-warning-btn hidden" title="配置模型或 API Key">
+          <span>⚠ 未配置 API</span>
+        </button>
+
+        <button id="btnModelPicker" class="pill-btn model-btn" title="切换模型 (Ctrl+M)">
+          <span class="muted">模型</span>
+          <span id="modelLabel" class="model-btn-label">—</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <button id="btnThinkPicker" class="pill-btn" title="切换思考等级">
+          <span class="muted">思考</span>
+          <span id="thinkLabel">off</span>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div id="ctxMeter" class="ctx-meter" title="上下文占用与本次花费">
+          <div class="ctx-bar"><div id="ctxBarFill" class="ctx-bar-fill"></div></div>
+          <span id="ctxPct">—</span>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="btnCopyAll" class="icon-btn" title="复制整段对话 (Ctrl+Shift+C)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+          <button id="btnCompact" class="icon-btn" title="压缩上下文 (/compact)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button id="btnExport" class="icon-btn" title="导出为 HTML (/export)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button id="btnRename" class="icon-btn" title="重命名会话 (/rename)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+          <button id="btnRestart" class="icon-btn" title="重启会话进程">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </button>
+          <button id="btnSetup" class="icon-btn" title="绑定 / 管理 pi 与 API (/setup)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <div class="window-controls">
+          <button id="winMin" class="win-btn" title="最小化">
+            <svg viewBox="0 0 12 12"><rect x="1" y="5.5" width="10" height="1" fill="currentColor"/></svg>
+          </button>
+          <button id="winMax" class="win-btn" title="最大化">
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1"><rect x="1.5" y="1.5" width="9" height="9"/></svg>
+          </button>
+          <button id="winClose" class="win-btn close" title="关闭">
+            <svg viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.3"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-top">
+          <button id="btnNewSession" class="primary-btn">
+            <span>＋</span>
+            <span>新对话</span>
+          </button>
+
+          <div class="dir-card">
+            <div class="dir-card-head">
+              <span>当前工作目录</span>
+              <button id="btnRecentDirs" class="link-btn" title="最近目录">最近 ▾</button>
+            </div>
+            <div id="dirPath" class="dir-path">—</div>
+            <div class="dir-actions">
+              <button id="btnPickDir" class="mini-btn">选择目录…</button>
+              <button id="btnRevealDir" class="mini-btn">打开文件夹</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-section">
+          <div class="section-header">
+            <span>进行中 / 已打开</span>
+            <span id="openCount">0</span>
+          </div>
+          <div id="openList" class="session-list open-list"></div>
+        </div>
+
+        <div class="sidebar-section history-section">
+          <div class="section-header">
+            <span>历史会话</span>
+            <div class="scope-toggle">
+              <button id="scopeCwd" class="scope-btn active">当前</button>
+              <button id="scopeAll" class="scope-btn">全部</button>
+            </div>
+          </div>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="historySearch" type="text" placeholder="搜索历史会话…" />
+          </div>
+          <div id="historyList" class="session-list history-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <button id="btnOpenDataDir" class="link-btn">会话目录</button>
+          <button id="btnFooterPi" class="link-btn">pi —</button>
+        </div>
+      </aside>
+
+      <div id="sidebarResizer" class="sidebar-resizer"></div>
+
+      <main class="main-stage">
+        <div id="chatScroll" class="chat-scroll">
+          <div id="chatColumn" class="chat-column"></div>
+        </div>
+
+        <button id="btnJumpBottom" class="jump-bottom-btn hidden">↓ 回到底部</button>
+
+        <section class="composer-area">
+          <div class="composer-inner">
+            <div id="slashPalette" class="slash-palette hidden"></div>
+            <div id="widgetStrip" class="widget-strip hidden"></div>
+            <div id="queueBanner" class="queue-banner hidden"></div>
+            <div id="attachStrip" class="attach-strip hidden"></div>
+
+            <div id="composerBox" class="composer-box">
+              <textarea id="composerInput" class="composer-textarea" rows="1" placeholder="给 pi 发消息…（Enter 发送，Shift+Enter 换行，/ 调出命令，!cmd 直接跑命令，Ctrl+V 贴图）"></textarea>
+              <div class="composer-toolbar">
+                <div class="composer-hints">
+                  <span><kbd>/</kbd> 命令</span>
+                  <span><kbd>!</kbd> Bash</span>
+                  <span><kbd>Ctrl+V</kbd> 贴图 / 拖放文件</span>
+                </div>
+                <div class="composer-actions">
+                  <button id="btnStop" class="stop-btn hidden">■ 停止</button>
+                  <button id="btnSend" class="send-btn">发送 ↵</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Statusbar -->
+    <footer class="statusbar">
+      <div class="statusbar-left">
+        <span id="statusText" class="status-text">就绪</span>
+      </div>
+      <div class="statusbar-right">
+        <button id="btnUpdateChip" class="update-chip hidden">⬆ 新版本</button>
+        <button id="btnVersionCheck" class="link-btn" title="点击检查更新">pi-client v2.0.0</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Dynamic Popover -->
+  <div id="popover" class="popover hidden"></div>
+
+  <!-- Modal Backdrop -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title"></h3>
+        <button id="modalCloseX" class="icon-btn">✕</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalFooter" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden">
+    <img id="lightboxImg" src="" alt="Preview" />
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script src="vendor/vendor.js"></script>
+  <script src="markdown.js"></script>
+  <script src="modals.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
