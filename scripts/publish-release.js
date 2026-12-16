@@ -51,6 +51,11 @@ const RELEASE_BODY = getArg('--body') || defaultNotes() ||
   `pi-client ${TAG}\n\n- 便携版：下载 pi-client.exe 双击即用，首次启动自动创建桌面快捷方式。\n- 压缩包：下载 pi-client-${VERSION}-win.zip 解压后运行 pi-client.exe。`;
 const RELEASE_NAME = getArg('--name') || `pi 客户端 ${TAG}`;
 
+const GITEE_BODY = RELEASE_BODY +
+  `\n\n---\n\n**下载**\n\n- Gitee 仅提供便携单文件版：[pi-client.exe](https://gitee.com/${GITEE_OWNER}/${REPO}/releases/download/${TAG}/pi-client.exe)（Gitee 附件单文件上限 100 MB）\n- 免安装压缩包（zip）请在 GitHub 下载：https://github.com/${GITHUB_OWNER}/${REPO}/releases`;
+
+const GITEE_MAX_BYTES = 100 * 1024 * 1024; // Gitee 单个附件上限 100 MB
+
 function assetList() {
   const list = [];
   for (const p of ASSETS) {
@@ -150,12 +155,27 @@ async function publishGitee(token) {
   }
   if (release) {
     console.log(`已存在 Release #${release.id}，复用。`);
+    if (REPLACE) {
+      const patch = new URLSearchParams({
+        access_token: token,
+        tag_name: TAG,
+        name: RELEASE_NAME,
+        body: GITEE_BODY,
+        prerelease: 'false'
+      });
+      const pres = await giteeApi(`${base}/releases/${release.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: patch.toString()
+      });
+      if (!pres.ok) console.warn(`[warn] 更新 Release 说明失败: ${pres.status}`);
+    }
   } else {
     const params = new URLSearchParams({
       access_token: token,
       tag_name: TAG,
       name: RELEASE_NAME,
-      body: RELEASE_BODY,
+      body: GITEE_BODY,
       target_commitish: 'main',
       prerelease: 'false'
     });
@@ -171,9 +191,22 @@ async function publishGitee(token) {
     console.log(`已创建 Release #${release.id}`);
   }
 
-  const uploaded = new Map((release.assets || []).map((a) => [a.name, a.id]));
+  // release.assets 里没有附件 id，需单独拉取（用于 --replace 删除旧附件）
+  const uploaded = new Map();
+  const attRes = await giteeApi(
+    `${base}/releases/${release.id}/attach_files?access_token=${encodeURIComponent(token)}`
+  );
+  if (attRes.ok) {
+    const list = await attRes.json();
+    if (Array.isArray(list)) list.forEach((a) => uploaded.set(a.name, a.id));
+  }
   for (const file of assetList()) {
     const name = path.basename(file);
+    const size = fs.statSync(file).size;
+    if (size > GITEE_MAX_BYTES) {
+      console.warn(`[skip] ${name} 超过 Gitee 100 MB 附件上限（${(size / 1048576).toFixed(1)} MB），仅上传 GitHub`);
+      continue;
+    }
     if (uploaded.has(name)) {
       if (!REPLACE) {
         console.log(`[skip] 已上传：${name}`);

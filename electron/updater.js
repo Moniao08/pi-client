@@ -63,14 +63,22 @@ function isNewer(latest, current) {
   return false;
 }
 
+function pickAssets(assets) {
+  // 只认发行版附件（pi-client*.exe / pi-client*.zip），避免把 Gitee 自动生成的源码包当安装包
+  const list = Array.isArray(assets) ? assets : [];
+  const find = (ext) => list.find((a) => {
+    const name = String((a && a.name) || '').toLowerCase();
+    return name.startsWith('pi-client') && name.endsWith(ext);
+  });
+  return { exeAsset: find('.exe') || null, zipAsset: find('.zip') || null };
+}
+
 async function tryGitee(timeoutMs) {
   try {
     const url = `https://gitee.com/api/v5/repos/${GITEE_OWNER}/${REPO}/releases/latest`;
     const d = await fetchJson(url, timeoutMs, 'application/json');
     if (!d || !d.tag_name) return null;
-    const assets = Array.isArray(d.assets) ? d.assets : [];
-    const exeAsset = assets.find((a) => a && String(a.name || '').toLowerCase().endsWith('.exe'));
-    const zipAsset = assets.find((a) => a && String(a.name || '').toLowerCase().endsWith('.zip'));
+    const { exeAsset, zipAsset } = pickAssets(d.assets);
     return {
       source: 'Gitee',
       version: d.tag_name,
@@ -90,9 +98,7 @@ async function tryGithub(timeoutMs) {
     const url = `https://api.github.com/repos/${GITHUB_OWNER}/${REPO}/releases/latest`;
     const d = await fetchJson(url, timeoutMs, 'application/vnd.github+json');
     if (!d || !d.tag_name) return null;
-    const assets = Array.isArray(d.assets) ? d.assets : [];
-    const exeAsset = assets.find((a) => a && String(a.name || '').toLowerCase().endsWith('.exe'));
-    const zipAsset = assets.find((a) => a && String(a.name || '').toLowerCase().endsWith('.zip'));
+    const { exeAsset, zipAsset } = pickAssets(d.assets);
     return {
       source: 'GitHub',
       version: d.tag_name,
@@ -115,7 +121,14 @@ async function checkLatest(timeoutMs = 8000) {
   ]);
   if (!gitee) return github;
   if (!github) return gitee;
-  return isNewer(github.version, gitee.version) ? github : gitee;
+  if (isNewer(github.version, gitee.version)) return github;
+  if (isNewer(gitee.version, github.version)) return gitee;
+  // 版本相同：优先 Gitee，但缺失的下载链接（如 zip 因 100 MB 限制只在 GitHub）用 GitHub 补齐
+  return {
+    ...gitee,
+    exeUrl: gitee.exeUrl || github.exeUrl,
+    zipUrl: gitee.zipUrl || github.zipUrl
+  };
 }
 
 module.exports = {

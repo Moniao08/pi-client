@@ -33,7 +33,7 @@
 | 文件 | 说明 |
 | --- | --- |
 | `pi-client.exe` | 便携单文件版（约 100 MB），双击运行；首次启动会自动在桌面创建「pi 客户端」快捷方式 |
-| `pi-client-<version>-win.zip` | 免安装压缩包，解压后运行目录内的 `pi-client.exe` 即可，同样会自动创建桌面快捷方式 |
+| `pi-client-<version>-win.zip` | 免安装压缩包，解压后运行目录内的 `pi-client.exe` 即可，同样会自动创建桌面快捷方式（因 Gitee 附件上限 100 MB，zip 仅在 GitHub Releases 提供） |
 
 > 说明：便携版每次启动会把内置资源解压到系统临时目录（Electron portable 机制，启动耗时约 2–5 秒）；想要更快的冷启动可解压 zip 后长期使用。配置写在 exe 同目录的 `config.json`（目录不可写时回退 `%APPDATA%\pi-client\config.json`）。
 
