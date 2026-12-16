@@ -108,9 +108,14 @@ async function tryGithub(timeoutMs) {
 }
 
 async function checkLatest(timeoutMs = 8000) {
-  const gitee = await tryGitee(timeoutMs);
-  if (gitee) return gitee;
-  return await tryGithub(timeoutMs);
+  // 同时查询 Gitee 与 GitHub，取版本号更高的那个；版本相同则优先 Gitee（国内下载更快）
+  const [gitee, github] = await Promise.all([
+    tryGitee(timeoutMs),
+    tryGithub(timeoutMs)
+  ]);
+  if (!gitee) return github;
+  if (!github) return gitee;
+  return isNewer(github.version, gitee.version) ? github : gitee;
 }
 
 module.exports = {

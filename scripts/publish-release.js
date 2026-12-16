@@ -35,6 +35,7 @@ function getArg(flag) {
   return i >= 0 && i + 1 < args.length ? args[i + 1] : null;
 }
 const ONLY = getArg('--only');
+const REPLACE = args.includes('--replace');
 
 function defaultNotes() {
   const changelog = path.join(ROOT, 'CHANGELOG.md');
@@ -100,12 +101,19 @@ async function publishGithub(token) {
     console.log(`已创建 Release #${release.id}`);
   }
 
-  const uploaded = new Set((release.assets || []).map((a) => a.name));
+  const uploaded = new Map((release.assets || []).map((a) => [a.name, a.id]));
   for (const file of assetList()) {
     const name = path.basename(file);
     if (uploaded.has(name)) {
-      console.log(`[skip] 已上传：${name}`);
-      continue;
+      if (!REPLACE) {
+        console.log(`[skip] 已上传：${name}`);
+        continue;
+      }
+      console.log(`删除旧资产：${name} ...`);
+      const del = await ghApi(`${base}/releases/assets/${uploaded.get(name)}`, token, { method: 'DELETE' });
+      if (!del.ok && del.status !== 404) {
+        throw new Error(`删除旧资产 ${name} 失败: ${del.status} ${await del.text()}`);
+      }
     }
     const uploadUrl = String(release.upload_url).replace(/\{.*\}$/, `?name=${encodeURIComponent(name)}`);
     console.log(`上传 ${name} (${(fs.statSync(file).size / 1048576).toFixed(1)} MB) ...`);
@@ -163,12 +171,22 @@ async function publishGitee(token) {
     console.log(`已创建 Release #${release.id}`);
   }
 
-  const uploaded = new Set((release.assets || []).map((a) => a.name));
+  const uploaded = new Map((release.assets || []).map((a) => [a.name, a.id]));
   for (const file of assetList()) {
     const name = path.basename(file);
     if (uploaded.has(name)) {
-      console.log(`[skip] 已上传：${name}`);
-      continue;
+      if (!REPLACE) {
+        console.log(`[skip] 已上传：${name}`);
+        continue;
+      }
+      console.log(`删除旧资产：${name} ...`);
+      const del = await giteeApi(
+        `${base}/releases/${release.id}/attach_files/${uploaded.get(name)}?access_token=${encodeURIComponent(token)}`,
+        { method: 'DELETE' }
+      );
+      if (!del.ok && del.status !== 404) {
+        throw new Error(`删除旧资产 ${name} 失败: ${del.status} ${await del.text()}`);
+      }
     }
     console.log(`上传 ${name} (${(fs.statSync(file).size / 1048576).toFixed(1)} MB) ...`);
     const form = new FormData();
