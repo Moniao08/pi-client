@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('piApi', {
   windowAction: (action) => ipcRenderer.invoke('app:window-action', action),
   checkUpdates: (manual) => ipcRenderer.invoke('app:check-updates', manual),
   openExternal: (url) => ipcRenderer.invoke('app:open-external', url),
+  createShortcut: () => ipcRenderer.invoke('app:create-shortcut'),
   openPath: (targetPath) => ipcRenderer.invoke('app:open-path', targetPath),
   revealPath: (targetPath) => ipcRenderer.invoke('app:reveal-path', targetPath),
   pickDirectory: (startPath) => ipcRenderer.invoke('app:pick-directory', startPath),

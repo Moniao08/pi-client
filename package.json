@@ -8,7 +8,8 @@
     "start": "electron .",
     "start:setup": "electron . --setup",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder --win portable nsis"
+    "dist": "electron-builder --win portable zip",
+    "release": "node scripts/publish-release.js"
   },
   "author": "pi-client",
   "license": "MIT",
@@ -19,17 +20,39 @@
   },
   "devDependencies": {
     "electron": "45.1.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.25.1"
   },
   "build": {
     "appId": "dev.pi.client",
-    "productName": "pi 客户端",
+    "productName": "pi-client",
+    "electronVersion": "45.1.0",
+    "electronDist": "node_modules/electron/dist",
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "asar": true,
     "win": {
       "icon": "assets/icon.ico",
+      "signAndEditExecutable": true,
       "target": [
-        "portable",
-        "nsis"
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
+    },
+    "portable": {
+      "artifactName": "pi-client.exe"
     },
     "files": [
       "electron/**/*",

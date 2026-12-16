@@ -21,6 +21,22 @@
   - 支持**拖放图片附加**或**拖入文件自动插入路径**，以及 `Ctrl+V` 剪贴板贴图。
   - 支持 `Ctrl+N` 新建、`Ctrl+B` 折叠侧栏、`Ctrl+M` 切换模型、双击标题重命名。
 
+## 下载安装（Release）
+
+无需安装 Node/Electron，直接下载对应版本的可执行文件即可：
+
+- **GitHub Releases**：<https://github.com/Moniao08/pi-client/releases>
+- **Gitee 发行版**：<https://gitee.com/zhang-yj08/pi-client/releases>
+
+两种分发形式（均需本机已安装 `pi` CLI，未安装时应用内会引导安装）：
+
+| 文件 | 说明 |
+| --- | --- |
+| `pi-client.exe` | 便携单文件版（约 100 MB），双击运行；首次启动会自动在桌面创建「pi 客户端」快捷方式 |
+| `pi-client-<version>-win.zip` | 免安装压缩包，解压后运行目录内的 `pi-client.exe` 即可，同样会自动创建桌面快捷方式 |
+
+> 说明：便携版每次启动会把内置资源解压到系统临时目录（Electron portable 机制，启动耗时约 2–5 秒）；想要更快的冷启动可解压 zip 后长期使用。配置写在 exe 同目录的 `config.json`（目录不可写时回退 `%APPDATA%\pi-client\config.json`）。
+
 ## 快速开始
 
 ```bash
@@ -28,6 +44,15 @@ npm install
 npm run build:vendor
 npm start
 ```
+
+### 打包与发布
+
+```bash
+npm run dist              # 生成 dist/pi-client.exe（便携版）与 dist/pi-client-<version>-win.zip
+npm run release           # 上传到 GitHub / Gitee Release（需 GH_TOKEN / GITEE_TOKEN）
+```
+
+只发一个平台：`node scripts/publish-release.js --only github` 或 `--only gitee`。
 
 ### 命令行参数
 

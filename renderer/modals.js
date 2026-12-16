@@ -224,6 +224,7 @@
             <button type="button" class="btn primary" id="setupInstallBtn">安装 pi</button>
             <button type="button" class="btn" id="setupCopyCmdBtn">复制命令</button>
             <button type="button" class="btn" id="setupBrowseBtn">手动选择目录…</button>
+            <button type="button" class="btn" id="setupShortcutBtn">创建桌面快捷方式</button>
             <button type="button" class="btn" id="setupDocsBtn">pi 文档</button>
           </div>
         </div>
@@ -300,6 +301,15 @@
           if (res.ok) {
             close();
             if (onSelected) onSelected(res.pi);
+          }
+        });
+
+        root.querySelector('#setupShortcutBtn').addEventListener('click', async () => {
+          const res = await window.piApi.createShortcut();
+          if (res && res.ok) {
+            if (showToast) showToast('已创建桌面快捷方式「pi 客户端」', 'info');
+          } else if (showToast) {
+            showToast('创建快捷方式失败：' + ((res && res.error) || '未知错误'), 'error');
           }
         });
 

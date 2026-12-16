@@ -17,7 +17,8 @@ class ConfigStore {
       sidebarCollapsed: false,
       model: '',
       thinking: '',
-      autoCollapseThinking: false
+      autoCollapseThinking: false,
+      desktopShortcutTarget: ''
     };
     this.filePath = this._resolvePath();
     this.load();
@@ -26,6 +27,9 @@ class ConfigStore {
   _resolvePath() {
     // 便携优先：打包后优先写 exe 同目录，不可写再退回 userData (%APPDATA%\pi-client)
     const candidates = [];
+    if (process.env.PORTABLE_EXECUTABLE_DIR) {
+      candidates.push(path.join(process.env.PORTABLE_EXECUTABLE_DIR, 'config.json'));
+    }
     if (app && app.isPackaged) {
       candidates.push(path.join(path.dirname(process.execPath), 'config.json'));
     } else {

@@ -15,3 +15,8 @@
 - **分组可搜索模型选择器**：按 Provider 分组并显示上下文窗口，支持实时输入检索。
 - **内置自定义厂商向导**：在「⚠ 未配置 API」弹窗内直接可视化配置硅基流动等 OpenAI 兼容网关并写入 `~/.pi/agent/models.json` 与 `auth.json`。
 - **完整 RPC 支持**：补齐 `bash`（`!cmd` 快捷执行）、`setWidget`、`set_editor_text`、`setTitle`、多会话关闭按钮与 `Ctrl+Shift+C` 复制整段对话。
+
+### 打包与分发
+- 使用 `electron-builder` 产出 Windows **便携单文件版** `pi-client.exe` 与 **免安装压缩包** `pi-client-2.0.0-win.zip`（x64，内置应用图标与中英文语言包）。
+- 首次启动自动在桌面创建「pi 客户端」快捷方式（`PORTABLE_EXECUTABLE_FILE` 兼容便携版），并在绑定向导中提供「创建桌面快捷方式」按钮。
+- 新增 `scripts/publish-release.js`：一键把 Release 说明与两个安装包上传至 GitHub / Gitee，供应用内更新检查（Gitee 优先，GitHub 兜底）读取。

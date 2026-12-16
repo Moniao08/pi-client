@@ -63,6 +63,39 @@ function defaultCwd() {
   return os.homedir() || 'C:\\';
 }
 
+function getExecutableTarget() {
+  return process.env.PORTABLE_EXECUTABLE_FILE || process.execPath;
+}
+
+function ensureDesktopShortcut(force = false) {
+  if (process.platform !== 'win32') return { ok: false, reason: 'unsupported' };
+  if (!app.isPackaged && !force) return { ok: false, skipped: true };
+
+  const targetExe = getExecutableTarget();
+  if (!force && configStore.data.desktopShortcutTarget === targetExe) {
+    return { ok: true, skipped: true };
+  }
+
+  try {
+    const desktopDir = app.getPath('desktop');
+    const shortcutPath = path.join(desktopDir, 'pi 客户端.lnk');
+    const ok = shell.writeShortcutLink(shortcutPath, 'create', {
+      target: targetExe,
+      cwd: path.dirname(targetExe),
+      icon: targetExe,
+      iconIndex: 0,
+      description: 'pi 编码助手桌面客户端'
+    });
+    if (ok) {
+      configStore.data.desktopShortcutTarget = targetExe;
+      configStore.save();
+    }
+    return { ok, shortcutPath, targetExe };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
 function sendToRenderer(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send(channel, payload);
@@ -137,6 +170,14 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => {
     if (cfg.winMax) mainWindow.maximize();
     mainWindow.show();
+    if (!SMOKE_PROMPT && !SHOT_ONLY) {
+      const sc = ensureDesktopShortcut(false);
+      if (sc.ok && !sc.skipped) {
+        setTimeout(() => {
+          sendToRenderer('session:toast', { message: '已自动创建桌面快捷方式「pi 客户端」', kind: 'info' });
+        }, 1200);
+      }
+    }
     if (SHOT_ONLY) {
       setTimeout(async () => {
         try {
@@ -245,6 +286,10 @@ function registerIpc() {
 
   ipcMain.handle('app:open-external', (_ev, url) => {
     if (url) shell.openExternal(url);
+  });
+
+  ipcMain.handle('app:create-shortcut', () => {
+    return ensureDesktopShortcut(true);
   });
 
   ipcMain.handle('app:open-path', (_ev, targetPath) => {
