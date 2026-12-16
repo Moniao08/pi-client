@@ -52,7 +52,7 @@ npm run dist              # 生成 dist/pi-client.exe（便携版）与 dist/pi-
 npm run release           # 上传到 GitHub / Gitee Release（需 GH_TOKEN / GITEE_TOKEN）
 ```
 
-只发一个平台：`node scripts/publish-release.js --only github` 或 `--only gitee`。
+只发一个平台：`node scripts/publish-release.js --only github` 或 `--only gitee`；重新上传同名资产加 `--replace`。
 
 ### 命令行参数
 
